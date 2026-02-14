@@ -1,7 +1,7 @@
 import EmptyState from "../components/EmptyState";
 import { useAuth } from "../context/AuthContext";
 import { useHabits } from "../context/HabitContext";
-import { completeHabit, deleteHabit, updateHabit } from "../service/habits";
+import { completeHabit, deleteHabit, getHabit, updateHabit } from "../service/habits";
 import { HabitType } from "../types/database.type";
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
@@ -9,6 +9,7 @@ import { useEffect, useRef } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Swipeable } from "react-native-gesture-handler";
 import { Button, Surface, Text } from "react-native-paper";
+import { notificationManager } from "../core/notification/notificationManger";
 
 export default function Index() {
   const { logout, name } = useAuth();
@@ -31,6 +32,9 @@ export default function Index() {
     }
   }
   async function handleLeftAction(habitId: string) {
+
+    const habit=await getHabit({id:habitId})
+    await notificationManager.cancel(habit.notification_id);
     await deleteHabit({ id: habitId });
     getPageData();
   }
@@ -54,6 +58,7 @@ export default function Index() {
       <MaterialCommunityIcons name="trash-can-outline" size={32} color="#fff" />
     </View>
   );
+  if(!habits.length)return <EmptyState/>
   return (
     <View style={styles.container}>
       <View style={styles.header}>

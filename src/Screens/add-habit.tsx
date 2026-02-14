@@ -9,9 +9,13 @@ import {
   ActivityIndicator,
   Button,
   SegmentedButtons,
+  Switch,
+  Text,
   TextInput,
 } from "react-native-paper";
+import TimePicker from "../components/TimePicker";
 export default function addHabitScreen() {
+
   const {
     description,
     handleSubmit,
@@ -21,7 +25,12 @@ export default function addHabitScreen() {
     setTitle,
     title,
     isLoading,
+    notification_enabled,notification_id,notification_time,setNotification_enabled,setNotification_id,setNotification_time
   } = useAddHabit();
+
+  function onToggle(v:boolean){
+    setNotification_enabled(v?1:0);
+  }
 
   return (
     <View style={styles.container}>
@@ -50,6 +59,13 @@ export default function addHabitScreen() {
         />
       </View>
       {/* TODO add loading state and error handling */}
+<View style={{ flexDirection: 'row', alignItems: 'center', padding: 10,justifyContent:"space-around" }}>
+
+      <TimePicker setTime={setNotification_time} time={notification_time}  />
+
+      <Switch value={notification_enabled?true:false} onValueChange={onToggle} />
+</View>
+      
       <Button
         mode="contained"
         onPress={handleSubmit}

@@ -1,6 +1,6 @@
 // Read specific columns
 
-import { db } from '../../lib/db';
+import { db } from '../core/database/db';
 import { HabitCompletions, HabitType } from '../types/database.type';
 
 // let { data: habits, error } = await supabase
@@ -106,6 +106,8 @@ export async function createHabit({
   frequency,
   notification_enabled,
   notification_time,
+  notification_id
+
 }: Pick<
   HabitType,
   | 'title'
@@ -113,16 +115,18 @@ export async function createHabit({
   | 'frequency'
   | 'notification_enabled'
   | 'notification_time'
+  | 'notification_id'
 >) {
   try {
     const { rows, rowsAffected, insertId, metadata } = db.execute(
-      `INSERT INTO habits (title, description,frequency,notification_enabled,notification_time) VALUES (?, ?,?,?,?)`,
+      `INSERT INTO habits (title, description,frequency,notification_enabled,notification_time,notification_id) VALUES (?, ?,?,?,?,?)`,
       [
         title,
         description,
         frequency,
-        notification_enabled ? 1 : 0,
+        notification_enabled ,
         notification_time,
+        notification_id
       ],
     );
     return rowsAffected;

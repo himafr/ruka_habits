@@ -2,13 +2,14 @@ export interface HabitType {
   id: string;
   created_at: string;
   description: string;
-  frequency: 'daily' | 'weekly' | 'monthly';
+  frequency: 'daily' | 'weekly' | 'monthly'|string;
   last_completed: string;
   streak_count: number;
   title: string;
   updated_at: string;
-  notification_enabled: boolean;
+  notification_enabled: 0|1;
   notification_time: string | null;
+  notification_id:string
 }
 
 export interface HabitCompletions {

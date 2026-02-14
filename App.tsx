@@ -11,12 +11,21 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from './src/context/AuthContext';
 import { HabitProvider } from './src/context/HabitContext';
 import ContainerStack from './src/navigation/containerStack';
-import { initDB } from './lib/db';
+import { initDB } from './src/core/database/db';
 import { useEffect } from 'react';
+import { ensureNotificationPermission } from './lib/notifications';
+import { notificationManager } from './src/core/notification/notificationManger';
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
-  useEffect(initDB, []);
+  useEffect(()=>{
+    initDB()
+     async function init() {
+      await ensureNotificationPermission();
+      await notificationManager.init(); 
+    }
+    init();
+  }, []);
 
   return (
     <SafeAreaProvider>
