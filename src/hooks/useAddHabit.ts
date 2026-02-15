@@ -34,11 +34,14 @@ export function useAddHabit() {
         selectedFrequency == 'daily'
           ? RepeatFrequency.DAILY
           : RepeatFrequency.WEEKLY;
-      const notification_id = await notificationManager.scheduleNotification(
-        time,
-        title,
-        freq,
-      );
+          let notification_id="";
+          if(notification_enabled){
+            notification_id= await notificationManager.scheduleNotification(
+              time,
+              title,
+              freq,
+            );
+          }
       await createHabit({
         title,
         description,

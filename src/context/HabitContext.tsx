@@ -3,12 +3,15 @@ import {
     getMyHabits,
     getTodayCompletedHabits,
     getTodayCompletedHabitsId,
+    getTodayHabitsToFinish,
 } from "../service/habits";
 import { HabitCompletions, HabitType } from "../types/database.type";
 import { useAuth } from "./AuthContext";
 
 interface HabitContextType {
   habits: HabitType[];
+  todayHabits:HabitType[];
+  nextHabits:HabitType[];
   completedHabitsId: HabitType["id"][];
   completedHabits: HabitCompletions[];
   getPageData: () => void;
@@ -24,6 +27,8 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
   const [completedHabits, setCompletedHabits] = useState<HabitCompletions[]>(
     [],
   );
+   const [todayHabits,setTodayHabits]=useState<HabitType[]>([])
+    const [nextHabits,setNextHabits]=useState<HabitType[]>([])
 
   const { name } = useAuth();
   function getPageData() {
@@ -35,6 +40,11 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
     getMyHabits().then((res) => {
       setHabits(res);
     });
+    getTodayHabitsToFinish().then(({habitsToday,habitsId})=>{
+      setTodayHabits(habitsToday);
+      const otherHabits=habits.filter((h)=>!habitsId.includes(h.id))
+      setNextHabits(otherHabits);
+    })
     getTodayCompletedHabits().then(({ habitsCompleted }) => {
       setCompletedHabits(habitsCompleted);
     });
@@ -47,6 +57,8 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
         completedHabitsId,
         completedHabits,
         getPageData,
+        nextHabits,
+        todayHabits
       }}
     >
       {children}

@@ -25,7 +25,7 @@ export default function addHabitScreen() {
     setTitle,
     title,
     isLoading,
-    notification_enabled,notification_id,notification_time,setNotification_enabled,setNotification_id,setNotification_time
+    notification_enabled,notification_time,setNotification_enabled,setNotification_time
   } = useAddHabit();
 
   function onToggle(v:boolean){
@@ -33,16 +33,16 @@ export default function addHabitScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} >
       <TextInput
-        label="Title"
+        label="عنوان"
         mode="outlined"
         style={styles.input}
         value={title}
         onChangeText={setTitle}
       />
       <TextInput
-        label="Description"
+        label="وصف"
         mode="outlined"
         style={styles.input}
         onChangeText={setDescription}
@@ -54,7 +54,7 @@ export default function addHabitScreen() {
           onValueChange={(v) => setSelectedFrequency(v as frequencyType)}
           buttons={frequencyOptions.map((option) => ({
             value: option,
-            label: option[0].toUpperCase() + option.slice(1),
+            label: option=="daily"?"يومي":option=="weekly"?"اسبوعي":"شهري",
           }))}
         />
       </View>
@@ -71,7 +71,7 @@ export default function addHabitScreen() {
         onPress={handleSubmit}
         disabled={!title || !description || isLoading}
       >
-        {isLoading ? <ActivityIndicator color="white" /> : "Add Habit"}
+        {isLoading ? <ActivityIndicator color="white" /> : "اضافة عاده"}
       </Button>
     </View>
   );
@@ -82,9 +82,12 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
     backgroundColor: "#f5f5f5",
+    direction:"rtl"
   },
   input: {
     marginBottom: 16,
+     writingDirection: "rtl",
+      textAlign: "right" 
   },
   freqContainer: {
     marginBottom: 24,

@@ -54,17 +54,17 @@ const streaksScreen = () => {
 
   const rankedHabit = habitsStreaks.sort((a, b) => b.bestStreak - a.bestStreak);
   return (
-    <View style={styles.container}>
+    <View style={[styles.container,{direction:"rtl"}]}>
       <Text variant="headlineSmall" style={styles.title}>
-        Habit Streaks{" "}
+        تقدمك في العادات
       </Text>
       {rankedHabit.length > 0 && (
         <View style={styles.rankingContainer}>
-          <Text style={styles.rankingTitle}>🥇 Top Streaks</Text>
+          <Text style={styles.rankingTitle}>🥇 اعلي تقدم</Text>
           {rankedHabit.slice(0, 3).map(({ habit, bestStreak }, key) => (
             <View key={key} style={styles.rankingRow}>
               <View style={[styles.rankingBadge, styles[`rank${key + 1}`]]}>
-                <Text style={styles.rankingBadgeText}>{key + 1}</Text>
+                <Text style={styles.rankingBadgeText}>{key + 1} </Text>
               </View>
               <Text style={styles.rankingHabit}>{habit.title}</Text>
               <Text style={styles.rankingStreak}>{bestStreak}</Text>
@@ -80,22 +80,22 @@ const streaksScreen = () => {
           style={styles.container}
         >
           {rankedHabit.map(({ habit, bestStreak, streak, total }, key) => (
-            <Card key={key} style={[styles.card, key == 0 && styles.firstCard]}>
-              <Card.Content>
+            <Card key={key} style={[styles.card, key == 0 && styles.firstCard,{direction:"rtl"}]}>
+              <Card.Content >
                 <Text variant="titleMedium">{habit.title}</Text>
                 <Text style={styles.description}>{habit.description}</Text>
                 <View style={styles.statsRow}>
                   <View style={styles.statBadge}>
                     <Text style={styles.statBadgeText}>🔥 {streak} </Text>
-                    <Text style={styles.statBadgeLabel}>Current</Text>
+                    <Text style={styles.statBadgeLabel}>حالي</Text>
                   </View>
                   <View style={styles.statBadgeGold}>
                     <Text style={styles.statBadgeText}>🏆 {bestStreak} </Text>
-                    <Text style={styles.statBadgeLabel}>Best</Text>
+                    <Text style={styles.statBadgeLabel}>افضل</Text>
                   </View>
                   <View style={styles.statBadgeGreen}>
                     <Text style={styles.statBadgeText}>✅ {total} </Text>
-                    <Text style={styles.statBadgeLabel}>Total</Text>
+                    <Text style={styles.statBadgeLabel}>الكل</Text>
                   </View>
                 </View>
               </Card.Content>
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-    marginRight: 10,
+    marginLeft: 10,
     backgroundColor: "#e0e0e0",
   },
   rank1: {

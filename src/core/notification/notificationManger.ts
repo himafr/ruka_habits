@@ -11,6 +11,8 @@ class NotificationManager {
       id: 'habit-reminder',
       name: 'Habit Reminder',
       importance: AndroidImportance.HIGH,
+      sound:"bell_notification",
+      vibration:true,
     });
   }
 

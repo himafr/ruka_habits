@@ -11,7 +11,7 @@ export default function AppStack() {
     <Stack.Navigator
     
       screenOptions={{
-headerShown:false
+headerShown:false,
       }}
     >
       <Stack.Screen
@@ -45,16 +45,18 @@ const Tab = createBottomTabNavigator();
           borderTopWidth: 0,
           elevation: 0,
           shadowOpacity: 0,
+          
         },
         tabBarActiveTintColor: '#6200ee',
         tabBarInactiveTintColor: '#666',
+        // headerShown:false
       }}
     >
       <Tab.Screen
         name="Home"
         component={Index}
         options={{
-          title: "Today's habits",
+          title: "عادات اليوم",
           tabBarIcon: homeIcon
         }}
       />
@@ -63,7 +65,7 @@ const Tab = createBottomTabNavigator();
         name="Streaks"
         component={streaksScreen}
         options={{
-          title: 'Streaks',
+          title: 'تقدمك',
           tabBarIcon:streakIcon,
         }}
       />
@@ -72,7 +74,7 @@ const Tab = createBottomTabNavigator();
         name="AddHabit"
         component={addHabitScreen}
         options={{
-          title: 'Add Habit',
+          title: 'اضافة عاده',
           tabBarIcon: addIcon
         }}
       />

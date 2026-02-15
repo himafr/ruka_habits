@@ -3,7 +3,7 @@ import { Button } from 'react-native-paper';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { View } from 'react-native';
 
-export default function TimePicker({time,setTime}:{time:Date,setTime:(time:Date)=>void}) {
+export default function TimePicker({time,setTime,isVisible}:{time:Date,setTime:(time:Date)=>void;isVisible?:boolean}) {
   const [visible, setVisible] = useState(false);
 
 
@@ -11,11 +11,16 @@ export default function TimePicker({time,setTime}:{time:Date,setTime:(time:Date)
     setTime(selectedDate);
     setVisible(false);
   };
-
+  function handleVisible(){
+if(isVisible)return;
+setVisible(v=>!v)
+  }
+const btnText= time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   return (
     <View>
-      <Button   onPress={() => setVisible(true)}  >
-       { time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }).toString()}
+      <Button   onPress={handleVisible}  >
+       {btnText.split(" ")[0] +"  "}
+       {btnText.split(" ")[1]=="PM"?"مساءا":"صباحا"}
       </Button>
       <DateTimePickerModal
         isVisible={visible}

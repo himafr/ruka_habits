@@ -62,13 +62,6 @@ export async function getMyHabits(): Promise<HabitType[]> {
   return res.rows?._array as HabitType[];
 }
 export async function getTodayCompletedHabitsId(): Promise<{ habitsId: string[]; habits: HabitType[] }> {
-  // let { data: habits, error } = await supabase
-  //   .from('habits')
-  //   .select('*')
-  //   .eq('user_id', id)
-  //   .gt('last_completed', new Date().toISOString().split('T')[0])
-  //   .gt('streak_count', 0)
-  //   .order('last_completed', { ascending: false });
   const query = `
   SELECT *
   FROM habits
@@ -82,6 +75,44 @@ if (!res.rows?._array) throw new Error('No Data');
 const habits=res.rows._array
 const habitsId: string[] = habits.map(habit => habit.id);
 return { habitsId, habits };
+}
+export async function getTodayHabitsToFinish(): Promise<{ habitsToday: HabitType[] ,habitsId:string[]}> {
+  const query = `
+  SELECT *
+FROM habits
+WHERE
+(
+    frequency = 'daily'
+    AND (
+        last_completed IS NULL
+        OR date(last_completed) <= datetime('now', '-1 day', 'start of day')
+    )
+)
+OR
+(
+    frequency = 'weekly'
+    AND (
+        last_completed IS NULL
+        OR date(last_completed) <= datetime('now', '-6 day', 'start of day')
+    )
+)
+OR
+(
+    frequency = 'monthly'
+    AND (
+        last_completed IS NULL
+        OR date(last_completed) <= datetime('now', '-29 day', 'start of day')
+    )
+)
+ORDER BY last_completed ASC;
+
+`;
+
+const res = await db.executeAsync(query);
+if (!res.rows?._array) throw new Error('No Data');
+const habits=res.rows._array
+const habitsId: string[] = habits.map(habit => habit.id);
+return { habitsToday:habits,habitsId };
 }
 export async function getTodayCompletedHabits(): Promise<{ habitsCompleted: HabitCompletions[] }> {
   // let { data: habit_completions, error } = await supabase
@@ -195,6 +226,37 @@ export async function updateHabit({
   WHERE id = ?;
   `,
   [last_completed, id]
+);
+
+const { rows } = await db.executeAsync(
+  `SELECT * FROM habits WHERE id = ? LIMIT 1;`,
+  [id]
+);
+
+  return rows?._array;
+}
+export async function updateNotificationHabit({
+  id,
+  notification_enabled,notification_id,notification_time
+}: Pick<HabitType, 'id' | 'notification_enabled'|'notification_id'|'notification_time'>) {
+  const habit = await getHabit({ id });
+
+  if (!habit) throw new Error('Habit not found');
+
+  // const { data, error } = await supabase
+  //   .from('habits')
+  //   .update({ last_completed, streak_count: habit.streak_count + 1 })
+  //   .eq('id', id)
+  //   .select();
+  await db.executeAsync(
+  `
+  UPDATE habits
+  SET notification_enabled = ?,
+      notification_id = ?,
+      notification_time=?
+  WHERE id = ?;
+  `,
+  [notification_enabled,notification_id,notification_time, id]
 );
 
 const { rows } = await db.executeAsync(

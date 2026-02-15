@@ -1,71 +1,79 @@
-import EmptyState from "../components/EmptyState";
-import { useAuth } from "../context/AuthContext";
-import { useHabits } from "../context/HabitContext";
-import { completeHabit, deleteHabit, getHabit, updateHabit } from "../service/habits";
-import { HabitType } from "../types/database.type";
+import EmptyState from '../components/EmptyState';
+import { useAuth } from '../context/AuthContext';
+import { useHabits } from '../context/HabitContext';
+import {
+  updateNotificationHabit,
+} from '../service/habits';
+import { HabitType } from '../types/database.type';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
-import { useEffect, useRef } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
-import { Swipeable } from "react-native-gesture-handler";
-import { Button, Surface, Text } from "react-native-paper";
-import { notificationManager } from "../core/notification/notificationManger";
+import { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Button, Text } from 'react-native-paper';
+import { notificationManager } from '../core/notification/notificationManger';
+import { RepeatFrequency } from '@notifee/react-native';
+import SwipeableCard from '../components/SwipeableCard';
+import { Swipeable } from 'react-native-gesture-handler';
 
 export default function Index() {
+  const [notification_time, setNotification_time] = useState<Date>(new Date());
   const { logout, name } = useAuth();
-  const { completedHabitsId, getPageData, habits } = useHabits();
-  const swipeableRefs = useRef<{ [key: string]: Swipeable | null }>({});
-  useEffect(() => {
-    getPageData();
-  }, []);
-
-  async function handleRightAction(habit: HabitType) {
-    if (name) {
-      const habitCompleted = await completeHabit({
-        habit_id: habit.id,
-      });
-      await updateHabit({
-        id: habit.id,
-        last_completed: habitCompleted.created_at,
-      });
-      getPageData();
-    }
-  }
-  async function handleLeftAction(habitId: string) {
-
-    const habit=await getHabit({id:habitId})
-    await notificationManager.cancel(habit.notification_id);
-    await deleteHabit({ id: habitId });
-    getPageData();
-  }
-
+  const { completedHabitsId, getPageData, habits,nextHabits,todayHabits } = useHabits();
+ 
+        useEffect(() => {
+          getPageData();
+        }, []);
   function isCompleted(habitId: string) {
     return completedHabitsId.includes(habitId);
   }
+  async function onToggle({
+    habit,
+    toggle,
+  }: {
+    toggle: boolean;
+    habit: HabitType;
+  }) {
+    if (!habit) return;
+    const time = `${notification_time.getHours()}:${notification_time.getMinutes()}`;
+    const freq =
+      habit.frequency === 'daily'
+        ? RepeatFrequency.DAILY
+        : RepeatFrequency.WEEKLY;
+    if (toggle) {
+      const notificationId = await notificationManager.scheduleNotification(
+        time,
+        habit.title,
+        freq,
+      );
+      await updateNotificationHabit({
+        id: habit.id,
+        notification_enabled: 1,
+        notification_id: notificationId,
+        notification_time: time,
+      });
+    } else {
+      await notificationManager.cancel(habit.notification_id);
+      await updateNotificationHabit({
+        id: habit.id,
+        notification_enabled: 0,
+        notification_id: '',
+        notification_time: time,
+      });
+    }
+    getPageData();
+  }
+
 
   if (!name) return null;
-  const renderRightActions = ({ habitId }: { habitId: string }) => (
-    <View style={styles.swipeActionRight}>
-      {isCompleted(habitId) ? (
-        <Text style={{ color: "#fff" }}>Completed</Text>
-      ) : (
-        <MaterialCommunityIcons name="check-circle" size={32} color={"#fff"} />
-      )}
-    </View>
-  );
-  const renderLeftActions = () => (
-    <View style={styles.swipeActionLeft}>
-      <MaterialCommunityIcons name="trash-can-outline" size={32} color="#fff" />
-    </View>
-  );
-  if(!habits.length)return <EmptyState/>
+  
+  if (!habits.length) return <EmptyState />;
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Text variant="headlineSmall" style={styles.title}>
-          Today&apos;s Habits
+          العادات الخاصه بك
         </Text>
-        <Button onPress={logout}>
+        <Button style={{ transform: [{ rotate: '180deg' }] }} onPress={logout}>
           <MaterialCommunityIcons name="logout" size={16} />
         </Button>
       </View>
@@ -75,70 +83,22 @@ export default function Index() {
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
       >
-        {habits.length > 0 &&
-          habits.map((habit, key) => {
-            return (
-              <Swipeable
-                ref={(ref) => {
-                  swipeableRefs.current[habit.id] = ref;
-                }}
-                key={key}
-                overshootLeft={false}
-                overshootRight={false}
-                renderLeftActions={renderLeftActions}
-                renderRightActions={() =>
-                  renderRightActions({ habitId: habit.id })
-                }
-                onSwipeableOpen={async (dir) => {
-                  if (dir === "left") {
-                    handleLeftAction(habit.id);
-                  }
-                  if (dir === "right" && !isCompleted(habit.id)) {
-                    handleRightAction(habit);
-                  }
-                  swipeableRefs.current[habit.id]?.close();
-                }}
-              >
-                <Surface
-                  style={[
-                    styles.card,
-                    isCompleted(habit.id) && styles.cardCompleted,
-                  ]}
-                  elevation={0}
-                >
-                  <View style={styles.cardContent}>
-                    <Text style={styles.cardTitle}>{habit.title}</Text>
-                    <Text style={styles.cardDescription}>
-                      {habit.description}
-                    </Text>
-                    <View style={styles.cardFooter}>
-                      <View style={styles.streakBadge}>
-                        <MaterialCommunityIcons
-                          name="fire"
-                          size={18}
-                          color="#ff9800"
-                        />
-                        <Text style={styles.streakText}>
-                          {habit.streak_count} days in a row
-                        </Text>
-                      </View>
-                      <View style={styles.frequencyBadge}>
-                        <Text style={styles.frequencyText}>
-                          {" "}
-                          {habit.frequency[0].toUpperCase() +
-                            habit.frequency.slice(1)}
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                </Surface>
-              </Swipeable>
+        {todayHabits.length > 0 &&
+          todayHabits.map((habit, key) => {
+            return (<SwipeableCard habit={habit} isCompleted={isCompleted} key={key}  notification_time={notification_time} onToggle={onToggle} setNotification_time={setNotification_time}/>  
+            );
+          })}
+           <View style={styles.header}>
+        <Text variant="headlineSmall" style={styles.title}>
+          العادات الخاصه 
+        </Text>
+      </View>
+        {nextHabits.length > 0 &&
+          nextHabits.map((habit, key) => {
+            return (<SwipeableCard habit={habit} isCompleted={isCompleted} key={key}  notification_time={notification_time} onToggle={onToggle} setNotification_time={setNotification_time}/>  
             );
           })}
       </ScrollView>
-      {/* <Text>{JSON.stringify(user?.user_metadata?.fullName)}</Text>
-      <Text>{JSON.stringify(user?.id)}</Text>
-      <Text>Edit app/index.tsx to edit this screen.</Text> */}
     </View>
   );
 }
@@ -146,22 +106,24 @@ export default function Index() {
 const styles = StyleSheet.create({
   container: {
     padding: 16,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: '#f5f5f5',
+    // direction:"rtl"
   },
   header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 24,
+    direction: 'rtl',
   },
   title: {
-    fontWeight: "bold",
+    fontWeight: 'bold',
   },
   card: {
     marginBottom: 18,
     borderRadius: 18,
-    backgroundColor: "#f7f2fa",
-    shadowColor: "#000",
+    backgroundColor: '#f7f2fa',
+    shadowColor: '#000',
     shadowOffset: {
       width: 0,
       height: 2,
@@ -172,57 +134,59 @@ const styles = StyleSheet.create({
   },
   cardContent: {
     padding: 20,
+    direction: 'rtl',
   },
   cardTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
+    fontSize: 18,
+    fontWeight: 'bold',
     marginBottom: 4,
-    color: "#22223b",
+    color: '#22223b',
+    flexShrink:1
   },
   cardDescription: {
     fontSize: 15,
     marginBottom: 16,
-    color: "#6c6c80",
+    color: '#6c6c80',
   },
   cardFooter: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   cardCompleted: {
     opacity: 0.6,
   },
   streakBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#fff3e0",
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff3e0',
     borderRadius: 12,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
   streakText: {
     marginLeft: 6,
-    color: "#ff9800",
-    fontWeight: "bold",
+    color: '#ff9800',
+    fontWeight: 'bold',
     fontSize: 14,
   },
   frequencyBadge: {
-    backgroundColor: "#ede7f6",
+    backgroundColor: '#ede7f6',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 4,
   },
   frequencyText: {
-    color: "#7c4dff",
-    fontWeight: "bold",
+    color: '#7c4dff',
+    fontWeight: 'bold',
     fontSize: 14,
-    textTransform: "uppercase",
+    textTransform: 'uppercase',
   },
 
   swipeActionRight: {
-    backgroundColor: "#4caf50",
-    justifyContent: "center",
-    alignItems: "flex-end",
+    backgroundColor: '#4caf50',
+    justifyContent: 'center',
+    alignItems: 'flex-end',
     flex: 1,
     borderRadius: 18,
     marginBottom: 18,
@@ -230,10 +194,10 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
   },
   swipeActionLeft: {
-    justifyContent: "center",
-    alignItems: "flex-start",
+    justifyContent: 'center',
+    alignItems: 'flex-start',
     flex: 1,
-    backgroundColor: "#e53935",
+    backgroundColor: '#e53935',
     borderRadius: 18,
     marginBottom: 18,
     marginTop: 2,
